@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 // <xbar.title>Claude Usage</xbar.title>
-// <xbar.version>v1.0.2</xbar.version>
+// <xbar.version>v1.0.3</xbar.version>
 // <xbar.author>Rocco GmbH</xbar.author>
 // <xbar.desc>Zeigt die Claude-Limits (Session und Wochenlimits) in der Menüleiste.</xbar.desc>
 // <xbar.dependencies>Claude Code (angemeldet)</xbar.dependencies>
@@ -85,7 +85,7 @@ function loadToken() {
   const r = readKeychain();
   // Exit-Code 44 von security: Eintrag nicht gefunden
   if (r.code === 44) throw new UserError("Kein Claude-Code-Login im Schlüsselbund gefunden: im Terminal 'claude' starten und anmelden");
-  if (r.code !== 0) throw new UserError("Zugriff auf den Schlüsselbund nicht möglich: im Dialog von macOS \"Immer erlauben\" wählen");
+  if (r.code !== 0) throw new UserError("Zugriff auf den Schlüsselbund nicht möglich: im Dialog von macOS \"Immer erlauben\" (englisch \"Always Allow\") wählen");
   let o;
   try {
     o = (JSON.parse(r.out) || {}).claudeAiOauth;

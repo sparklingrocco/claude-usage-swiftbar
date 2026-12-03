@@ -8,8 +8,8 @@
 
 set -euo pipefail
 
-TAG="v1.0.2"
-PLUGIN_SHA256="f3d254550f560831a017177accea6533fdc7c1bf285323faeba50609c5675ad1"
+TAG="v1.0.3"
+PLUGIN_SHA256="985181d8ac7cafc65888236e0bd4175a6bab46e2118a58d42756ab1768e07f22"
 
 PLUGIN_NAME="claude-usage.5m.js"
 PLUGIN_URL="https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/${TAG}/${PLUGIN_NAME}"
@@ -93,4 +93,4 @@ if ! open -g "swiftbar://refreshallplugins"; then
   echo "Hinweis: SwiftBar ließ sich nicht automatisch neu laden. Bitte SwiftBar starten."
 fi
 
-echo "Fertig. Beim ersten Lauf fragt macOS nach Zugriff auf den Schlüsselbund: \"Immer erlauben\" klicken."
+echo "Fertig. Beim ersten Lauf fragt macOS nach Zugriff auf den Schlüsselbund: \"Immer erlauben\" (englisch \"Always Allow\") klicken."
