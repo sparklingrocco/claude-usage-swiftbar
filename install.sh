@@ -8,8 +8,8 @@
 
 set -euo pipefail
 
-TAG="v1.0.0"
-PLUGIN_SHA256="54f7d2be4561b4f84792e16ff8a772f66c1a3a63f894e3bc9fee79d1c6787384"
+TAG="v1.0.1"
+PLUGIN_SHA256="ab7aac6642c24b331bf8b6a29522862426767b408031e7bbc52f811c5027cd78"
 
 PLUGIN_NAME="claude-usage.5m.js"
 PLUGIN_URL="https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/${TAG}/${PLUGIN_NAME}"

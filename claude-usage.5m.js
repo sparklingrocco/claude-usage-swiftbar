@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 // <xbar.title>Claude Usage</xbar.title>
-// <xbar.version>v1.0.0</xbar.version>
+// <xbar.version>v1.0.1</xbar.version>
 // <xbar.author>Rocco GmbH</xbar.author>
 // <xbar.desc>Zeigt die Claude-Limits (Session und Wochenlimits) in der Menüleiste.</xbar.desc>
 // <xbar.dependencies>Claude Code (angemeldet)</xbar.dependencies>
@@ -35,6 +35,7 @@ const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15
 
 const app = Application.currentApplication();
 app.includeStandardAdditions = true;
+ObjC.import("Foundation");
 
 function sh(cmd) {
   return app.doShellScript(cmd, { alteringLineEndings: false });
@@ -43,17 +44,43 @@ function q(s) {
   return "'" + String(s).replace(/'/g, "'\\''") + "'";
 }
 
-// Geheimer Header geht über stdin an curl (printf ist ein Shell-Builtin),
-// damit das Token nicht in der Prozessliste auftaucht.
+// Startet /usr/bin/curl direkt, ohne Shell. Der geheime Header geht nur über
+// eine Pipe (Standardeingabe) an curl und steht so in keiner Befehlszeile,
+// die in der Prozessliste sichtbar wäre.
 function get(url, secretHeader, headers) {
-  const h = (headers || []).map((x) => "-H " + q(x)).join(" ");
-  const out = sh(
-    "printf '%s\\n' " + q(secretHeader) +
-    " | curl -sS --max-time 15 -H @- " + h +
-    " -w '\\n%{http_code}' " + q(url)
-  );
+  const args = ["-sS", "--max-time", "15", "-H", "@-"];
+  (headers || []).forEach((x) => args.push("-H", x));
+  args.push("-w", "\\n%{http_code}", url);
+
+  const task = $.NSTask.alloc.init;
+  task.setExecutableURL($.NSURL.fileURLWithPath("/usr/bin/curl"));
+  task.setArguments($(args));
+  const stdin = $.NSPipe.pipe, stdout = $.NSPipe.pipe, stderr = $.NSPipe.pipe;
+  task.setStandardInput(stdin);
+  task.setStandardOutput(stdout);
+  task.setStandardError(stderr);
+  if (!task.launchAndReturnError(null)) throw new Error("curl ließ sich nicht starten");
+
+  const w = stdin.fileHandleForWriting;
+  w.writeData($(secretHeader + "\n").dataUsingEncoding($.NSUTF8StringEncoding));
+  w.closeFile;
+  const out = utf8(stdout.fileHandleForReading.readDataToEndOfFile);
+  const err = utf8(stderr.fileHandleForReading.readDataToEndOfFile);
+  task.waitUntilExit;
+  if (task.terminationStatus !== 0) throw new Error(err.trim() || "curl: Exit-Code " + task.terminationStatus);
+
   const i = out.lastIndexOf("\n");
   return { status: parseInt(out.slice(i + 1), 10), body: out.slice(0, i) };
+}
+
+function utf8(data) {
+  return $.NSString.alloc.initWithDataEncoding(data, $.NSUTF8StringEncoding).js || "";
+}
+
+// Texte aus der API-Antwort ohne "|" und Zeilenumbrüche ausgeben. Sonst könnten
+// sie SwiftBar-Parameter wie bash= oder zusätzliche Menüzeilen einschleusen.
+function clean(s) {
+  return String(s).replace(/[|\r\n]+/g, " ").trim();
 }
 
 function keychain(service) {
@@ -187,7 +214,7 @@ function colorFor(x) {
 function money(m) {
   if (!m || typeof m.amount_minor !== "number") return null;
   const e = typeof m.exponent === "number" ? m.exponent : 2;
-  return (m.amount_minor / Math.pow(10, e)).toFixed(e).replace(".", ",") + " " + (m.currency === "EUR" ? "€" : m.currency || "");
+  return (m.amount_minor / Math.pow(10, e)).toFixed(e).replace(".", ",") + " " + (m.currency === "EUR" ? "€" : clean(m.currency || ""));
 }
 
 function render(data, sourceLabel) {
@@ -199,7 +226,7 @@ function render(data, sourceLabel) {
   lines.push("---");
   for (const x of b) {
     const cc = colorFor(x);
-    lines.push(x.label + ": " + x.pct + " %" + (cc ? " | color=" + cc : ""));
+    lines.push(clean(x.label) + ": " + x.pct + " %" + (cc ? " | color=" + cc : ""));
     const r = fmtReset(x.reset);
     lines.push(bar(x.pct) + (r ? "  " + r : "") + " | font=Menlo size=11 color=gray");
   }
