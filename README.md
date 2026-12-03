@@ -37,8 +37,8 @@ Ein Klick öffnet das Menü mit allen Limits, jeweils mit Balken und Zeit bis zu
 ## Installation
 
 ```bash
-curl -fsSL -o "$TMPDIR/claude-usage-install.sh" https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/v1.0.1/install.sh \
-  && echo "10112fbb2179af90283a20e9023a44eb243441f27d9f504f3cf7ae56ac6943c4  $TMPDIR/claude-usage-install.sh" | shasum -a 256 -c \
+curl -fsSL -o "$TMPDIR/claude-usage-install.sh" https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/v1.0.2/install.sh \
+  && echo "2c3f6d014c2efead8553927009e0c7c55cba2afd9d10838495809dc2a53f2b26  $TMPDIR/claude-usage-install.sh" | shasum -a 256 -c \
   && bash "$TMPDIR/claude-usage-install.sh"
 ```
 
@@ -52,7 +52,7 @@ Was die einzelnen Teile bewirken:
 | `-S` | zeigt Fehlermeldungen trotz `-s` an |
 | `-L` | folgt Weiterleitungen |
 | `-o "$TMPDIR/claude-usage-install.sh"` | speichert die Datei unter diesem Namen; `$TMPDIR` ist der temporäre Ordner, den macOS jedem Benutzer einzeln anlegt und auf den nur dieser Benutzer zugreifen kann |
-| `…/raw/tag/v1.0.1/install.sh` | lädt `install.sh` aus der festen Version v1.0.1, nicht aus einem späteren Stand |
+| `…/raw/tag/v1.0.2/install.sh` | lädt `install.sh` aus der festen Version v1.0.2, nicht aus einem späteren Stand |
 | `&&` | der nächste Befehl läuft nur, wenn der vorherige erfolgreich war |
 | `echo "<Prüfsumme>  <Datei>"` | gibt die erwartete Prüfsumme und den Dateinamen aus, getrennt durch zwei Leerzeichen |
 | `\|` | gibt diese Ausgabe an `shasum` weiter |
@@ -63,7 +63,7 @@ Was die einzelnen Teile bewirken:
 `install.sh` macht Folgendes:
 
 1. Es prüft, ob macOS läuft, SwiftBar installiert und ein Plugin-Ordner gewählt ist und ob Claude Code einen Eintrag im Schlüsselbund hat. Dabei liest es kein Token aus.
-2. Es lädt `claude-usage.5m.js` aus der Version v1.0.1 und vergleicht die SHA-256-Prüfsumme mit dem Wert, der fest im Skript steht. Bei einer Abweichung bricht es ab und installiert nichts.
+2. Es lädt `claude-usage.5m.js` aus der Version v1.0.2 und vergleicht die SHA-256-Prüfsumme mit dem Wert, der fest im Skript steht. Bei einer Abweichung bricht es ab und installiert nichts.
 3. Andere Dateien `claude-usage*.js` im Plugin-Ordner verschiebt es in den Papierkorb (mit Zeitstempel im Namen) und gibt aus, welche das waren.
 4. Es installiert das Plugin und lädt SwiftBar neu.
 
@@ -75,16 +75,26 @@ Es gibt kein automatisches Update. Das Skript lädt nichts außer dieser einen D
 
 **Token abgelaufen:** Das Token von Claude Code läuft ab und wird nur erneuert, wenn Claude Code benutzt wird. Zeigt das Plugin „Token abgelaufen“, im Terminal kurz `claude` starten.
 
+**Zu viele Anfragen:** Anthropic begrenzt, wie oft die Limits abgefragt werden dürfen. Wer mehrmals kurz hintereinander auf „Aktualisieren“ klickt, sieht „zu viele Anfragen“. Nach einigen Minuten funktioniert der Abruf wieder von selbst.
+
 **Inoffiziell:** Das Plugin nutzt einen internen, nicht dokumentierten Endpunkt von Anthropic. Es kann jederzeit aufhören zu funktionieren. Inoffiziell, kein Produkt von Anthropic.
 
 ## Datenschutz
 
 - Das Plugin liest nur dein eigenes Token von Claude Code aus dem macOS-Schlüsselbund.
 - Es fragt nur `api.anthropic.com` ab und sendet nichts anderswohin.
-- Das Plugin startet `curl` direkt, ohne Shell, und übergibt das Token nur über die Standardeingabe. Es steht daher in keiner Befehlszeile und ist in der Prozessliste nicht sichtbar.
+- Das Plugin startet `security` und `curl` direkt, ohne Shell, und übergibt das Token nur über die Standardeingabe. Es steht daher in keiner Befehlszeile und ist in der Prozessliste nicht sichtbar.
+- `curl` läuft mit dem Schalter `-q` und ignoriert damit eine persönliche `~/.curlrc`.
 - Texte aus der Antwort von Anthropic werden vor der Anzeige bereinigt, damit sie im Menü keine Befehle oder Links einschleusen können.
 - Der Menüpunkt „Nutzungsseite öffnen“ öffnet claude.ai im Browser, aber nur, wenn du ihn anklickst.
-- Der Quelltext enthält zusätzlich einen alternativen Weg über claude.ai mit einem Browser-Cookie (`SOURCE = "web"`). In dieser Version ist er abgeschaltet (`SOURCE = "oauth"`).
+
+## Versionen
+
+Zum Aktualisieren den Befehl aus dem Abschnitt „Installation“ erneut ausführen. Welche Version installiert ist, steht oben in der Datei `claude-usage.5m.js` im Plugin-Ordner (Zeile `xbar.version`).
+
+- **v1.0.2:** Verständliche Fehlermeldungen auf Deutsch. `curl` ignoriert eine persönliche `~/.curlrc`. Der Abrufweg über einen Browser-Cookie ist aus dem Quelltext entfernt, er war schon vorher abgeschaltet. Die Reset-Uhrzeit springt nicht mehr zwischen zwei Minuten. Der Installer bricht ab, wenn am Zielnamen ein Ordner liegt.
+- **v1.0.1:** Sicherheitskorrektur. Das Token steht beim Abruf nicht mehr in der Prozessliste. Texte aus der Antwort von Anthropic werden bereinigt.
+- **v1.0.0:** Erste Version. Bitte nicht mehr verwenden: Das Token war während jedes Abrufs kurz in der Prozessliste des Macs sichtbar.
 
 ## Deinstallation
 

@@ -8,8 +8,8 @@
 
 set -euo pipefail
 
-TAG="v1.0.1"
-PLUGIN_SHA256="ab7aac6642c24b331bf8b6a29522862426767b408031e7bbc52f811c5027cd78"
+TAG="v1.0.2"
+PLUGIN_SHA256="f3d254550f560831a017177accea6533fdc7c1bf285323faeba50609c5675ad1"
 
 PLUGIN_NAME="claude-usage.5m.js"
 PLUGIN_URL="https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/${TAG}/${PLUGIN_NAME}"
@@ -43,6 +43,11 @@ elif [[ "$plugin_dir" == \~/* ]]; then
 fi
 if [[ ! -d "$plugin_dir" ]]; then
   fail "Der Plugin-Ordner von SwiftBar existiert nicht: $plugin_dir"
+fi
+# Liegt am Zielnamen ein Ordner, würde install die Datei dort hineinkopieren.
+target_file="$plugin_dir/$PLUGIN_NAME"
+if [[ -d "$target_file" ]]; then
+  fail "Im Plugin-Ordner liegt ein Ordner mit dem Namen $PLUGIN_NAME. Bitte umbenennen oder entfernen und dieses Skript erneut ausführen: $target_file"
 fi
 
 # 4. Claude Code angemeldet?
@@ -79,9 +84,9 @@ for old in "$plugin_dir"/claude-usage*.js; do
 done
 
 # 7. Installieren
-install -m 755 "$tmp_file" "$plugin_dir/$PLUGIN_NAME"
-xattr -d com.apple.quarantine "$plugin_dir/$PLUGIN_NAME" 2>/dev/null || true
-echo "Installiert: $plugin_dir/$PLUGIN_NAME ($TAG)"
+install -m 755 "$tmp_file" "$target_file"
+xattr -d com.apple.quarantine "$target_file" 2>/dev/null || true
+echo "Installiert: $target_file ($TAG)"
 
 # 8. SwiftBar neu laden
 if ! open -g "swiftbar://refreshallplugins"; then
