@@ -1,96 +1,96 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 #
-# Installiert das SwiftBar-Plugin "Claude Usage" in genau der Version $TAG.
-# Lädt nur die eine Plugin-Datei und installiert sie nur, wenn die
-# SHA-256-Prüfsumme stimmt. Kein automatisches Update.
-# Quelle: https://codeberg.org/RoccoGmbH/claude-usage-swiftbar
+# Installs the SwiftBar plugin "Claude Usage" in exactly the version $TAG.
+# Downloads only the one plugin file and installs it only if the SHA-256
+# checksum matches. No automatic update.
+# Source: https://codeberg.org/RoccoGmbH/claude-usage-swiftbar
 
 set -euo pipefail
 
-TAG="v1.0.3"
-PLUGIN_SHA256="985181d8ac7cafc65888236e0bd4175a6bab46e2118a58d42756ab1768e07f22"
+TAG="v1.0.4"
+PLUGIN_SHA256="56e60373c90e912f980290e787fcfd6f2aa11d37752069e754e2efccebc2b57b"
 
 PLUGIN_NAME="claude-usage.5m.js"
 PLUGIN_URL="https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/${TAG}/${PLUGIN_NAME}"
 KEYCHAIN_SERVICE="Claude Code-credentials"
 
 fail() {
-  printf 'Fehler: %s\n' "$*" >&2
+  printf 'Error: %s\n' "$*" >&2
   exit 1
 }
 
 # 1. macOS?
 if [[ "$(uname -s)" != "Darwin" ]]; then
-  fail "Dieses Plugin läuft nur auf macOS."
+  fail "This plugin only runs on macOS."
 fi
 
-# 2. SwiftBar installiert?
+# 2. SwiftBar installed?
 if [[ ! -d "/Applications/SwiftBar.app" ]]; then
-  fail "SwiftBar ist nicht installiert (/Applications/SwiftBar.app fehlt). Installieren mit: brew install --cask swiftbar"
+  fail "SwiftBar is not installed (/Applications/SwiftBar.app is missing). Install it with: brew install --cask swiftbar"
 fi
 
-# 3. Plugin-Ordner in SwiftBar gewählt?
+# 3. Plugin folder chosen in SwiftBar?
 plugin_dir="$(defaults read com.ameba.SwiftBar PluginDirectory 2>/dev/null || true)"
 if [[ -z "$plugin_dir" ]]; then
-  fail "In SwiftBar ist noch kein Plugin-Ordner gewählt. SwiftBar einmal starten, einen Plugin-Ordner wählen und dieses Skript erneut ausführen."
+  fail "No plugin folder is set in SwiftBar yet. Start SwiftBar once, choose a plugin folder and run this script again."
 fi
-# Ein "~" am Anfang durch den eigenen Benutzerordner ersetzen
+# Replace a leading "~" with the user's home folder
 if [[ "$plugin_dir" == \~ ]]; then
   plugin_dir="$HOME"
 elif [[ "$plugin_dir" == \~/* ]]; then
   plugin_dir="$HOME/${plugin_dir#\~/}"
 fi
 if [[ ! -d "$plugin_dir" ]]; then
-  fail "Der Plugin-Ordner von SwiftBar existiert nicht: $plugin_dir"
+  fail "The SwiftBar plugin folder does not exist: $plugin_dir"
 fi
-# Liegt am Zielnamen ein Ordner, würde install die Datei dort hineinkopieren.
+# If a folder sits at the target name, install would copy the file into it.
 target_file="$plugin_dir/$PLUGIN_NAME"
 if [[ -d "$target_file" ]]; then
-  fail "Im Plugin-Ordner liegt ein Ordner mit dem Namen $PLUGIN_NAME. Bitte umbenennen oder entfernen und dieses Skript erneut ausführen: $target_file"
+  fail "The plugin folder contains a folder named $PLUGIN_NAME. Rename or remove it and run this script again: $target_file"
 fi
 
-# 4. Claude Code angemeldet?
-# Ohne -w gibt security nur die Eigenschaften des Eintrags aus, nie das Token.
-# Die Ausgabe wird verworfen, es zählt nur, ob der Eintrag existiert.
+# 4. Claude Code signed in?
+# Without -w, security prints only the attributes of the entry, never the token.
+# The output is discarded, only the existence of the entry matters.
 if ! security find-generic-password -s "$KEYCHAIN_SERVICE" >/dev/null 2>&1; then
-  fail "Kein Claude-Code-Login im Schlüsselbund gefunden. Claude Code installieren (brew install --cask claude-code), im Terminal 'claude' starten und mit dem eigenen Konto anmelden."
+  fail "No Claude Code login found in the keychain. Install Claude Code (brew install --cask claude-code), run 'claude' in the terminal and sign in with your own account."
 fi
 
-# 5. Plugin laden und Prüfsumme kontrollieren
+# 5. Download the plugin and verify the checksum
 tmp_file="$(mktemp -t claude-usage)"
 trap 'rm -f "$tmp_file"' EXIT
 
 if ! curl -fsSL -o "$tmp_file" "$PLUGIN_URL"; then
-  fail "Download fehlgeschlagen: $PLUGIN_URL"
+  fail "Download failed: $PLUGIN_URL"
 fi
 actual_sha256="$(shasum -a 256 "$tmp_file" | awk '{print $1}')"
 if [[ "$actual_sha256" != "$PLUGIN_SHA256" ]]; then
-  fail "Prüfsumme stimmt nicht, es wurde nichts installiert. Erwartet: $PLUGIN_SHA256, erhalten: $actual_sha256"
+  fail "Checksum mismatch, nothing was installed. Expected: $PLUGIN_SHA256, got: $actual_sha256"
 fi
-echo "Prüfsumme in Ordnung."
+echo "Checksum OK."
 
-# 6. Andere Dateien claude-usage*.js in den Papierkorb verschieben (nicht löschen)
+# 6. Move other files claude-usage*.js to the Trash (do not delete them)
 stamp="$(date +%Y%m%d-%H%M%S)"
 for old in "$plugin_dir"/claude-usage*.js; do
-  [[ -e "$old" ]] || continue                # kein Treffer: Muster bleibt als Text stehen
+  [[ -e "$old" ]] || continue                # no match: the pattern stays as plain text
   name="$(basename "$old")"
-  [[ "$name" != "$PLUGIN_NAME" ]] || continue  # die Zieldatei wird gleich ersetzt
+  [[ "$name" != "$PLUGIN_NAME" ]] || continue  # the target file is replaced below
   target="$HOME/.Trash/${name%.js}_${stamp}.js"
   if ! mv "$old" "$target"; then
-    fail "Konnte $old nicht in den Papierkorb verschieben."
+    fail "Could not move $old to the Trash."
   fi
-  echo "In den Papierkorb verschoben: $old (dort als ${target##*/})"
+  echo "Moved to the Trash: $old (there as ${target##*/})"
 done
 
-# 7. Installieren
+# 7. Install
 install -m 755 "$tmp_file" "$target_file"
 xattr -d com.apple.quarantine "$target_file" 2>/dev/null || true
-echo "Installiert: $target_file ($TAG)"
+echo "Installed: $target_file ($TAG)"
 
-# 8. SwiftBar neu laden
+# 8. Reload SwiftBar
 if ! open -g "swiftbar://refreshallplugins"; then
-  echo "Hinweis: SwiftBar ließ sich nicht automatisch neu laden. Bitte SwiftBar starten."
+  echo "Note: SwiftBar could not be reloaded automatically. Please start SwiftBar."
 fi
 
-echo "Fertig. Beim ersten Lauf fragt macOS nach Zugriff auf den Schlüsselbund: \"Immer erlauben\" (englisch \"Always Allow\") klicken."
+echo "Done. On the first run macOS asks for access to the keychain: click \"Always Allow\" (German: \"Immer erlauben\")."
