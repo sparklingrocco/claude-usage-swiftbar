@@ -37,9 +37,9 @@ Ein Klick öffnet das Menü mit allen Limits, jeweils mit Balken und Zeit bis zu
 ## Installation
 
 ```bash
-curl -fsSL -o /tmp/claude-usage-install.sh https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/v1.0.0/install.sh \
-  && echo "39a4cf479db001c63bb291c4dc8323fd257c177a13f94592b87e0c2c9ec2359d  /tmp/claude-usage-install.sh" | shasum -a 256 -c \
-  && bash /tmp/claude-usage-install.sh
+curl -fsSL -o "$TMPDIR/claude-usage-install.sh" https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/v1.0.0/install.sh \
+  && echo "39a4cf479db001c63bb291c4dc8323fd257c177a13f94592b87e0c2c9ec2359d  $TMPDIR/claude-usage-install.sh" | shasum -a 256 -c \
+  && bash "$TMPDIR/claude-usage-install.sh"
 ```
 
 Was die einzelnen Teile bewirken:
@@ -51,14 +51,14 @@ Was die einzelnen Teile bewirken:
 | `-s` | keine Fortschrittsanzeige |
 | `-S` | zeigt Fehlermeldungen trotz `-s` an |
 | `-L` | folgt Weiterleitungen |
-| `-o /tmp/claude-usage-install.sh` | speichert die Datei unter diesem Namen |
+| `-o "$TMPDIR/claude-usage-install.sh"` | speichert die Datei unter diesem Namen; `$TMPDIR` ist der temporäre Ordner, den macOS jedem Benutzer einzeln anlegt und auf den nur dieser Benutzer zugreifen kann |
 | `…/raw/tag/v1.0.0/install.sh` | lädt `install.sh` aus der festen Version v1.0.0, nicht aus einem späteren Stand |
 | `&&` | der nächste Befehl läuft nur, wenn der vorherige erfolgreich war |
 | `echo "<Prüfsumme>  <Datei>"` | gibt die erwartete Prüfsumme und den Dateinamen aus, getrennt durch zwei Leerzeichen |
 | `\|` | gibt diese Ausgabe an `shasum` weiter |
 | `shasum -a 256` | rechnet mit dem Verfahren SHA-256 |
 | `-c` | vergleicht die Datei mit der übergebenen Prüfsumme und meldet `OK` oder `FAILED`; bei `FAILED` bricht die Kette ab |
-| `bash /tmp/claude-usage-install.sh` | führt das Installationsskript aus |
+| `bash "$TMPDIR/claude-usage-install.sh"` | führt das Installationsskript aus |
 
 `install.sh` macht Folgendes:
 
@@ -71,7 +71,7 @@ Es gibt kein automatisches Update. Das Skript lädt nichts außer dieser einen D
 
 ## Hinweise
 
-**Schlüsselbund:** Beim ersten Lauf fragt macOS nach Zugriff auf den Schlüsselbund. „Immer erlauben“ klicken.
+**Schlüsselbund:** Beim ersten Lauf fragt macOS nach Zugriff auf den Schlüsselbund. „Immer erlauben“ klicken. Damit darf das Programm `/usr/bin/security` den Eintrag „Claude Code-credentials“ künftig ohne Rückfrage lesen. Das gilt für jedes Programm, das unter deinem Benutzerkonto `security` aufruft, nicht nur für dieses Plugin. Ohne diese Freigabe würde macOS bei jeder Aktualisierung, also alle 5 Minuten, erneut fragen.
 
 **Token abgelaufen:** Das Token von Claude Code läuft ab und wird nur erneuert, wenn Claude Code benutzt wird. Zeigt das Plugin „Token abgelaufen“, im Terminal kurz `claude` starten.
 
