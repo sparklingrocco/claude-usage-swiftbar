@@ -30,7 +30,7 @@ curl() {
     esac
   done
   case "$url" in
-    https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/"$REAL_TAG"/claude-usage.5m.js)
+    https://raw.githubusercontent.com/sparklingrocco/claude-usage-swiftbar/"$REAL_TAG"/claude-usage.5m.js)
       echo "[rehearsal: local file instead of download]"
       cp "$LOCAL_PLUGIN" "$out"
       ;;

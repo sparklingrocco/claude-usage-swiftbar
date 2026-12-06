@@ -37,8 +37,8 @@ A click opens the menu with all limits, each with a bar and the time until the r
 ## Installation
 
 ```bash
-curl -fsSL -o "$TMPDIR/claude-usage-install.sh" https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/v1.0.4/install.sh \
-  && echo "458256e8b8561fde551c954642e97d82e33dc54a205408db36da24504f4e0dd5  $TMPDIR/claude-usage-install.sh" | shasum -a 256 -c \
+curl -fsSL -o "$TMPDIR/claude-usage-install.sh" https://raw.githubusercontent.com/sparklingrocco/claude-usage-swiftbar/v1.0.5/install.sh \
+  && echo "2210cd685cd71cb4efa42708453a911cfd53c12290a5ef18cb9f0fc4e472c1d8  $TMPDIR/claude-usage-install.sh" | shasum -a 256 -c \
   && bash "$TMPDIR/claude-usage-install.sh"
 ```
 
@@ -52,7 +52,7 @@ What the individual parts do:
 | `-S` | still shows error messages despite `-s` |
 | `-L` | follows redirects |
 | `-o "$TMPDIR/claude-usage-install.sh"` | saves the file under this name; `$TMPDIR` is the temporary folder that macOS creates for each user separately and that only this user can access |
-| `…/raw/tag/v1.0.4/install.sh` | downloads `install.sh` from the fixed version v1.0.4, not from a later state |
+| `…/v1.0.5/install.sh` | downloads `install.sh` from the fixed version v1.0.5, not from a later state |
 | `&&` | the next command runs only if the previous one succeeded |
 | `echo "<checksum>  <file>"` | prints the expected checksum and the file name, separated by two spaces |
 | `\|` | passes this output on to `shasum` |
@@ -63,7 +63,7 @@ What the individual parts do:
 `install.sh` does the following:
 
 1. It checks that macOS is running, that SwiftBar is installed and a plugin folder is chosen, and that Claude Code has an entry in the keychain. It does not read any token while doing so.
-2. It downloads `claude-usage.5m.js` from version v1.0.4 and compares the SHA-256 checksum with the value that is fixed in the script. On a mismatch it aborts and installs nothing.
+2. It downloads `claude-usage.5m.js` from version v1.0.5 and compares the SHA-256 checksum with the value that is fixed in the script. On a mismatch it aborts and installs nothing.
 3. It moves other files `claude-usage*.js` in the plugin folder to the Trash (with a timestamp in the name) and prints which ones they were.
 4. It installs the plugin and reloads SwiftBar.
 
@@ -94,6 +94,7 @@ There is no automatic update. The script downloads nothing but this one file.
 
 To update, run the command from the "Installation" section again. The installed version is noted at the top of the file `claude-usage.5m.js` in the plugin folder (line `xbar.version`).
 
+- **v1.0.5:** The project moved from Codeberg to GitHub (github.com/sparklingrocco/claude-usage-swiftbar). The installer now downloads from GitHub. No change in behaviour.
 - **v1.0.4:** All texts are in English: README, menu, error messages and installer. No change in behaviour. Versions up to v1.0.3 show German texts.
 - **v1.0.3:** The notes on the keychain dialog name both button labels, "Always Allow" and "Immer erlauben". Otherwise unchanged from v1.0.2.
 - **v1.0.2:** Clear error messages. `curl` ignores a personal `~/.curlrc`. The query path via a browser cookie is removed from the source, it had already been switched off. The reset time no longer jumps between two minutes. The installer aborts if a folder sits at the target name.

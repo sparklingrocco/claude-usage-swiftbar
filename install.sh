@@ -4,15 +4,15 @@
 # Installs the SwiftBar plugin "Claude Usage" in exactly the version $TAG.
 # Downloads only the one plugin file and installs it only if the SHA-256
 # checksum matches. No automatic update.
-# Source: https://codeberg.org/RoccoGmbH/claude-usage-swiftbar
+# Source: https://github.com/sparklingrocco/claude-usage-swiftbar
 
 set -euo pipefail
 
-TAG="v1.0.4"
-PLUGIN_SHA256="56e60373c90e912f980290e787fcfd6f2aa11d37752069e754e2efccebc2b57b"
+TAG="v1.0.5"
+PLUGIN_SHA256="281976e4240ac9242b4855644c9126b766930991e838efe88971de566f3609a5"
 
 PLUGIN_NAME="claude-usage.5m.js"
-PLUGIN_URL="https://codeberg.org/RoccoGmbH/claude-usage-swiftbar/raw/tag/${TAG}/${PLUGIN_NAME}"
+PLUGIN_URL="https://raw.githubusercontent.com/sparklingrocco/claude-usage-swiftbar/${TAG}/${PLUGIN_NAME}"
 KEYCHAIN_SERVICE="Claude Code-credentials"
 
 fail() {

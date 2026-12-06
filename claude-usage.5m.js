@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 // <xbar.title>Claude Usage</xbar.title>
-// <xbar.version>v1.0.4</xbar.version>
+// <xbar.version>v1.0.5</xbar.version>
 // <xbar.author>Rocco GmbH</xbar.author>
 // <xbar.desc>Shows the Claude usage limits (session and weekly limits) in the menu bar.</xbar.desc>
 // <xbar.dependencies>Claude Code (signed in)</xbar.dependencies>
