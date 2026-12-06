@@ -26,7 +26,7 @@ curl() {
     esac
   done
   case "$url" in
-    */raw/tag/"$REAL_TAG"/claude-usage.5m.js) cp "$LOCAL_PLUGIN" "$out" ;;
+    */"$REAL_TAG"/claude-usage.5m.js) cp "$LOCAL_PLUGIN" "$out" ;;
     *) echo "curl: (22) The requested URL returned error: 404 [simulated]" >&2; return 22 ;;
   esac
 }
